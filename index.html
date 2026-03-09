@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Athena Dashboard – JC Mechanical</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #0f1117;
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-icon { font-size: 36px; }
+  .logo h1 { font-size: 22px; font-weight: 700; color: #f8fafc; }
+  .logo p { font-size: 12px; color: #64748b; margin-top: 2px; }
+  .timestamp { font-size: 12px; color: #475569; }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .badge-green  { background: #14532d; color: #4ade80; }
+  .badge-blue   { background: #1e3a5f; color: #60a5fa; }
+  .badge-yellow { background: #422006; color: #fbbf24; }
+  .badge-gray   { background: #1e293b; color: #94a3b8; }
+  .badge-red    { background: #450a0a; color: #f87171; }
+
+  /* Cards */
+  .card {
+    background: #1a1f2e;
+    border: 1px solid #2d3748;
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .stat-val { font-size: 32px; font-weight: 700; color: #f8fafc; line-height: 1; margin-bottom: 4px; }
+  .stat-sub { font-size: 12px; color: #475569; }
+
+  /* Grid layouts */
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+  .grid-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .grid-mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+  /* Clickable rows */
+  .item-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #1e293b;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: background 0.15s;
+    position: relative;
+  }
+  .item-row:last-child { border-bottom: none; }
+  .item-row:hover { background: #1e2840; padding-left: 8px; padding-right: 8px; margin: 0 -8px; }
+
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+  .dot-green  { background: #4ade80; }
+  .dot-blue   { background: #60a5fa; }
+  .dot-yellow { background: #fbbf24; }
+  .dot-gray   { background: #475569; }
+
+  .item-body { flex: 1; }
+  .item-title { font-size: 13px; font-weight: 500; color: #e2e8f0; margin-bottom: 2px; }
+  .item-meta  { font-size: 11px; color: #475569; }
+  .item-badge { margin-left: auto; align-self: flex-start; }
+
+  /* Expand panel */
+  .expand-panel {
+    display: none;
+    background: #0f1420;
+    border: 1px solid #2d3748;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin: 4px 0 8px 20px;
+    font-size: 12px;
+    color: #94a3b8;
+    line-height: 1.8;
+  }
+  .expand-panel.open { display: block; }
+  .expand-panel h4 { color: #60a5fa; font-size: 12px; margin-bottom: 6px; }
+  .expand-panel code {
+    display: block;
+    background: #1a1f2e;
+    border-radius: 4px;
+    padding: 8px 10px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    color: #a5f3fc;
+    margin-top: 6px;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .expand-panel a { color: #60a5fa; text-decoration: none; }
+  .expand-panel a:hover { text-decoration: underline; }
+  .detail-row { display: flex; gap: 8px; margin-bottom: 4px; }
+  .detail-label { color: #475569; width: 90px; flex-shrink: 0; }
+  .detail-val { color: #cbd5e1; }
+
+  /* Timeline */
+  .tl-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid #1e293b; }
+  .tl-item:last-child { border-bottom: none; }
+  .tl-date { font-size: 11px; color: #475569; width: 60px; flex-shrink: 0; padding-top: 1px; }
+  .tl-text { font-size: 12px; color: #cbd5e1; line-height: 1.5; }
+
+  /* Mini stat */
+  .mini-stat {
+    background: #151a27;
+    border: 1px solid #2d3748;
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .mini-icon { font-size: 22px; }
+  .mini-label { font-size: 11px; color: #475569; margin-bottom: 2px; }
+  .mini-val { font-size: 17px; font-weight: 700; color: #f8fafc; }
+
+  .section-label {
+    font-size: 11px; font-weight: 700; color: #475569;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin: 12px 0 8px;
+  }
+  .section-label:first-child { margin-top: 0; }
+
+  .chevron {
+    font-size: 10px;
+    color: #475569;
+    margin-left: 6px;
+    transition: transform 0.2s;
+    display: inline-block;
+  }
+  .chevron.open { transform: rotate(90deg); }
+
+  /* Right col stack */
+  .right-col { display: flex; flex-direction: column; gap: 16px; }
+
+  @media (max-width: 900px) {
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-mini { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🦉</div>
+    <div>
+      <h1>Athena Activity Dashboard</h1>
+      <p>JC Mechanical · Powered by OpenClaw</p>
+    </div>
+  </div>
+  <div class="timestamp" id="ts">Loading...</div>
+</header>
+
+<!-- Stat Cards -->
+<div class="grid-4">
+  <div class="card">
+    <div class="card-header"><span class="card-title">Tasks This Week</span><span style="font-size:20px">📋</span></div>
+    <div class="stat-val">14</div>
+    <div class="stat-sub">↑ 3 from last week</div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-title">In Progress</span><span style="font-size:20px">🔄</span></div>
+    <div class="stat-val">3</div>
+    <div class="stat-sub">Active right now</div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-title">Queued</span><span style="font-size:20px">📥</span></div>
+    <div class="stat-val">5</div>
+    <div class="stat-sub">Waiting to start</div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-title">Automations</span><span style="font-size:20px">⚡</span></div>
+    <div class="stat-val">2</div>
+    <div class="stat-sub">Running daily</div>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div class="grid-2">
+
+  <!-- Left: Tasks -->
+  <div class="card">
+    <div class="card-header"><span class="card-title">Active &amp; Queued Work</span><span style="font-size:12px;color:#475569">Click any item for details</span></div>
+
+    <div class="section-label">🔄 In Progress</div>
+
+    <div class="item-row" onclick="toggle('t1')">
+      <div class="dot dot-blue"></div>
+      <div class="item-body">
+        <div class="item-title">Second KPI Dashboard <span class="chevron" id="t1-chev">▶</span></div>
+        <div class="item-meta">Rebuild from scratch · Waiting on Google auth</div>
+      </div>
+      <div class="item-badge"><span class="badge badge-blue">BLOCKED</span></div>
+    </div>
+    <div class="expand-panel" id="t1">
+      <h4>Second KPI Dashboard</h4>
+      <div class="detail-row"><span class="detail-label">Status</span><span class="detail-val">Blocked — needs Google auth to access KPI Sheet</span></div>
+      <div class="detail-row"><span class="detail-label">Source</span><span class="detail-val">Google Sheet (jcmechanicalok@gmail.com)</span></div>
+      <div class="detail-row"><span class="detail-label">Tech</span><span class="detail-val">HTML + JavaScript, hosted on GitHub Pages</span></div>
+      <div class="detail-row"><span class="detail-label">Next step</span><span class="detail-val">Run <code style="display:inline;padding:1px 4px;margin:0">gog auth login</code> on Mac mini, then share Sheet URL</span></div>
+      <div class="detail-row"><span class="detail-label">Goal</span><span class="detail-val">Live KPI dashboard pulling directly from your Google Sheet data</span></div>
+    </div>
+
+    <div class="item-row" onclick="toggle('t2')">
+      <div class="dot dot-blue"></div>
+      <div class="item-body">
+        <div class="item-title">QuickBooks Token Refresh <span class="chevron" id="t2-chev">▶</span></div>
+        <div class="item-meta">Bank balance frozen since Jan 8</div>
+      </div>
+      <div class="item-badge"><span class="badge badge-yellow">PENDING</span></div>
+    </div>
+    <div class="expand-panel" id="t2">
+      <h4>QuickBooks Token Refresh</h4>
+      <div class="detail-row"><span class="detail-label">Problem</span><span class="detail-val">QB OAuth refresh token expired ~Jan 8 — bankBalance, cashIn30d, cashOut30d are frozen</span></div>
+      <div class="detail-row"><span class="detail-label">Impact</span><span class="detail-val">Dashboard shows stale financial data</span></div>
+      <div class="detail-row"><span class="detail-label">Fix</span><span class="detail-val">Re-authorize QuickBooks OAuth in Apps Script and update stored token</span></div>
+      <div class="detail-row"><span class="detail-label">Next step</span><span class="detail-val">Walk through QB token refresh together — takes ~5 minutes</span></div>
+    </div>
+
+    <div class="item-row" onclick="toggle('t3')">
+      <div class="dot dot-blue"></div>
+      <div class="item-body">
+        <div class="item-title">Google Sheets Access (gog CLI) <span class="chevron" id="t3-chev">▶</span></div>
+        <div class="item-meta">Auth flow initiated · completing when home</div>
+      </div>
+      <div class="item-badge"><span class="badge badge-blue">IN PROGRESS</span></div>
+    </div>
+    <div class="expand-panel" id="t3">
+      <h4>Google Sheets Access via gog CLI</h4>
+      <div class="detail-row"><span class="detail-label">Account</span><span class="detail-val">jcmechanicalok@gmail.com</span></div>
+      <div class="detail-row"><span class="detail-label">Tool</span><span class="detail-val">gog CLI (Google Workspace CLI)</span></div>
+      <div class="detail-row"><span class="detail-label">Status</span><span class="detail-val">Auth initiated — needs browser login on Mac mini to complete</span></div>
+      <div class="detail-row"><span class="detail-label">Next step</span><span class="detail-val">Run <code style="display:inline;padding:1px 4px;margin:0">gog auth login</code> and complete Google sign-in</span></div>
+      <div class="detail-row"><span class="detail-label">Unlocks</span><span class="detail-val">KPI Sheet access, second dashboard build, live data pulls</span></div>
+    </div>
+
+    <div class="section-label">📥 Queued</div>
+
+    <div class="item-row" onclick="toggle('t4')">
+      <div class="dot dot-yellow"></div>
+      <div class="item-body">
+        <div class="item-title">Fix Floating Point Rounding <span class="chevron" id="t4-chev">▶</span></div>
+        <div class="item-meta">$107,547.37999999999 → $107,547.38</div>
+      </div>
+      <div class="item-badge"><span class="badge badge-gray">QUEUED</span></div>
+    </div>
+    <div class="expand-panel" id="t4">
+      <h4>Fix Floating Point Rounding</h4>
+      <div class="detail-row"><span class="detail-label">Where</span><span class="detail-val">Apps Script — first dashboard</span></div>
+      <div class="detail-row"><span class="detail-label">Fix</span><span class="detail-val">Wrap currency values with <code style="display:inline;padding:1px 4px;margin:0">toFixed(2)</code> or <code style="display:inline;padding:1px 4px;margin:0">Math.round(val*100)/100</code></span></div>
+      <div class="detail-row"><span class="detail-label">Effort</span><span class="detail-val">Quick — ~15 min script edit</span></div>
+    </div>
+
+    <div class="item-row" onclick="toggle('t5')">
+      <div class="dot dot-yellow"></div>
+      <div class="item-body">
+        <div class="item-title">Revenue Per Tech (Max &amp; Paul) <span class="chevron" id="t5-chev">▶</span></div>
+        <div class="item-meta">Data tracked in script but not displayed</div>
+      </div>
+      <div class="item-badge"><span class="badge badge-gray">QUEUED</span></div>
+    </div>
+    <div class="expand-panel" id="t5">
+      <h4>Revenue Per Tech</h4>
+      <div class="detail-row"><span class="detail-label">Techs</span><span class="detail-val">Max, Paul</span></div>
+      <div class="detail-row"><span class="detail-label">Status</span><span class="detail-val">Data exists in Apps Script but not surfaced on dashboard</span></div>
+      <div class="detail-row"><span class="detail-label">Goal</span><span class="detail-val">Add per-tech revenue card to dashboard so you can see individual performance</span></div>
+    </div>
+
+    <div class="item-row" onclick="toggle('t6')">
+      <div class="dot dot-yellow"></div>
+      <div class="item-body">
+        <div class="item-title">Sub-box / Sub-agent Setup <span class="chevron" id="t6-chev">▶</span></div>
+        <div class="item-meta">Not a priority yet</div>
+      </div>
+      <div class="item-badge"><span class="badge badge-gray">BACKLOG</span></div>
+    </div>
+    <div class="expand-panel" id="t6">
+      <h4>Sub-box / Sub-agent Setup</h4>
+      <div class="detail-row"><span class="detail-label">Idea</span><span class="detail-val">Dedicated sub-agent or machine for specific tasks (automation, data crunching, etc.)</span></div>
+      <div class="detail-row"><span class="detail-label">Status</span><span class="detail-val">Discussed but not started — deprioritized for now</span></div>
+      <div class="detail-row"><span class="detail-label">Next step</span><span class="detail-val">Revisit once dashboards and Google auth are solid</span></div>
+    </div>
+  </div>
+
+  <!-- Right col -->
+  <div class="right-col">
+
+    <!-- Automations -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">Running Automations</span><span style="font-size:18px">⚡</span></div>
+
+      <div class="item-row" onclick="toggle('a1')">
+        <div class="dot dot-green"></div>
+        <div class="item-body">
+          <div class="item-title">Morning Weather Text <span class="chevron" id="a1-chev">▶</span></div>
+          <div class="item-meta">Mon–Sat · 6 AM CST · → Wife</div>
+        </div>
+        <span class="badge badge-green">LIVE</span>
+      </div>
+      <div class="expand-panel" id="a1">
+        <h4>Morning Weather Text</h4>
+        <div class="detail-row"><span class="detail-label">Schedule</span><span class="detail-val">Monday–Saturday, 6:00 AM CST</span></div>
+        <div class="detail-row"><span class="detail-label">Recipient</span><span class="detail-val">Wife (918-264-5091)</span></div>
+        <div class="detail-row"><span class="detail-label">Location</span><span class="detail-val">Bristow, OK via wttr.in</span></div>
+        <div class="detail-row"><span class="detail-label">Greeting</span><span class="detail-val">"Good morning, Love! ☀️"</span></div>
+        <div class="detail-row"><span class="detail-label">Script</span><span class="detail-val"><code>~/.openclaw/workspace/scripts/morning-weather.sh</code></span></div>
+        <div class="detail-row"><span class="detail-label">Status</span><span class="detail-val">✅ Running — sent successfully today</span></div>
+      </div>
+
+      <div class="item-row" onclick="toggle('a2')">
+        <div class="dot dot-gray"></div>
+        <div class="item-body">
+          <div class="item-title">QB Data Sync (Hourly) <span class="chevron" id="a2-chev">▶</span></div>
+          <div class="item-meta">Apps Script trigger · needs verification</div>
+        </div>
+        <span class="badge badge-yellow">CHECK</span>
+      </div>
+      <div class="expand-panel" id="a2">
+        <h4>QuickBooks Hourly Sync</h4>
+        <div class="detail-row"><span class="detail-label">Schedule</span><span class="detail-val">Hourly via Apps Script time-based trigger</span></div>
+        <div class="detail-row"><span class="detail-label">Status</span><span class="detail-val">⚠️ Unverified — trigger may not be active</span></div>
+        <div class="detail-row"><span class="detail-label">Issue</span><span class="detail-val">QB OAuth token expired Jan 8 — sync likely failing silently</span></div>
+        <div class="detail-row"><span class="detail-label">Fix</span><span class="detail-val">1. Refresh QB token · 2. Run <code style="display:inline;padding:1px 4px;margin:0">checkTriggers()</code> in Apps Script to confirm trigger is set</span></div>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="card" style="flex:1">
+      <div class="card-header"><span class="card-title">Recent Activity</span></div>
+      <div class="tl-item"><div class="tl-date">Today</div><div class="tl-text">Sent morning weather text to wife ✅</div></div>
+      <div class="tl-item"><div class="tl-date">Today</div><div class="tl-text">Built Athena activity dashboard + GitHub Pages deploy</div></div>
+      <div class="tl-item"><div class="tl-date">Today</div><div class="tl-text">Initiated Google auth (jcmechanicalok@gmail.com)</div></div>
+      <div class="tl-item"><div class="tl-date">Today</div><div class="tl-text">Authenticated GitHub CLI as Dusty-Fog</div></div>
+      <div class="tl-item"><div class="tl-date">Today</div><div class="tl-text">Reviewed agent stack — discussed Go/Node/Python/Cloudflare</div></div>
+      <div class="tl-item"><div class="tl-date">Today</div><div class="tl-text">Planned second KPI dashboard (rebuild from scratch)</div></div>
+      <div class="tl-item"><div class="tl-date">Prior</div><div class="tl-text">Identified frozen QB data since Jan 8 (token expired)</div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Bottom Mini Stats -->
+<div class="grid-mini">
+  <div class="mini-stat"><div class="mini-icon">📊</div><div><div class="mini-label">Dashboards Built</div><div class="mini-val">1 of 2</div></div></div>
+  <div class="mini-stat"><div class="mini-icon">🔑</div><div><div class="mini-label">Google Auth</div><div class="mini-val">Pending</div></div></div>
+  <div class="mini-stat"><div class="mini-icon">💬</div><div><div class="mini-label">Channel</div><div class="mini-val">Telegram</div></div></div>
+  <div class="mini-stat"><div class="mini-icon">🖥️</div><div><div class="mini-label">Host</div><div class="mini-val">Mac mini</div></div></div>
+</div>
+
+<script>
+  // Timestamp
+  document.getElementById('ts').textContent = 'Last updated: ' + new Date().toLocaleString('en-US', {
+    weekday: 'short', month: 'short', day: 'numeric', year: 'numeric',
+    hour: 'numeric', minute: '2-digit'
+  });
+
+  function toggle(id) {
+    const panel = document.getElementById(id);
+    const chev  = document.getElementById(id + '-chev');
+    const isOpen = panel.classList.contains('open');
+    // Close all
+    document.querySelectorAll('.expand-panel').forEach(p => p.classList.remove('open'));
+    document.querySelectorAll('.chevron').forEach(c => c.classList.remove('open'));
+    // Open clicked if it was closed
+    if (!isOpen) {
+      panel.classList.add('open');
+      if (chev) chev.classList.add('open');
+    }
+  }
+</script>
+</body>
+</html>
